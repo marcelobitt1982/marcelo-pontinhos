@@ -3,332 +3,287 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Jogo dos Pontinhos — Neon</title>
+  <title>Marceo Pontinhos</title>
   <style>
     :root {
-      --bg-dark: #06080e;
-      --bg-panel: #0d1220;
-      --bg-card: #141c30;
-      --border-subtle: rgba(255, 255, 255, 0.14);
-      --text-main: #f4f7fb;
-      --text-muted: #9aa7bd;
+      --bg-page: #06080e;
+      --bg-panel: #0c111e;
+      --bg-control: #131b2e;
+      --border-line: rgba(255, 255, 255, 0.14);
+      --text-primary: #f5f8fc;
+      --text-secondary: #98a6be;
 
-      --p1-color: #00ff66;
-      --p1-soft: rgba(0, 255, 102, 0.28);
-      --p1-glow: 0 0 12px rgba(0, 255, 102, 0.85), 0 0 26px rgba(0, 255, 102, 0.45);
+      --green-neon: #00ff66;
+      --green-fill: rgba(0, 255, 102, 0.28);
+      --green-glow: 0 0 12px rgba(0, 255, 102, 0.85), 0 0 24px rgba(0, 255, 102, 0.4);
 
-      --p2-color: #ffee00;
-      --p2-soft: rgba(255, 238, 0, 0.28);
-      --p2-glow: 0 0 12px rgba(255, 238, 0, 0.85), 0 0 26px rgba(255, 238, 0, 0.45);
+      --yellow-neon: #ffee00;
+      --yellow-fill: rgba(255, 238, 0, 0.28);
+      --yellow-glow: 0 0 12px rgba(255, 238, 0, 0.85), 0 0 24px rgba(255, 238, 0, 0.4);
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
+    html,
     body {
       margin: 0;
-      min-height: 100vh;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(0, 255, 102, 0.14), transparent 42%),
-        radial-gradient(circle at 85% 20%, rgba(255, 238, 0, 0.14), transparent 42%),
-        var(--bg-dark);
-      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(0, 255, 102, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(255, 238, 0, 0.14), transparent 38%),
+        linear-gradient(180deg, #06080e 0%, #090d18 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px;
-      gap: 14px;
+      padding: 8px 10px 10px;
+      gap: 7px;
     }
 
-    header,
-    .scoreboard,
-    .status-banner,
-    .board-wrapper,
-    .rules-box {
+    .app-shell {
       width: 100%;
-      max-width: 960px;
+      max-width: 920px;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
-    header {
+    /* Cabeçalho compacto com título mínimo e controlos essenciais */
+    .top-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 6px;
       background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 14px 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border-line);
+      border-radius: 13px;
+      padding: 7px 10px;
     }
 
-    .title-group h1 {
+    .game-title {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.05rem;
+      font-weight: 900;
       letter-spacing: 0.04em;
-      background: linear-gradient(90deg, var(--p1-color), #ffffff, var(--p2-color));
+      line-height: 1.1;
+      background: linear-gradient(90deg, var(--green-neon), #ffffff, var(--yellow-neon));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .title-group p {
-      margin: 3px 0 0;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .controls-bar {
+    .controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 5px;
     }
 
     select,
     button,
-    input[type="text"] {
+    input.init-input {
       font-family: inherit;
-      font-size: 0.88rem;
-      border-radius: 10px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-card);
-      color: var(--text-main);
-      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      background: var(--bg-control);
+      border: 1px solid var(--border-line);
+      border-radius: 9px;
+      padding: 6px 8px;
       outline: none;
-      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      touch-action: manipulation;
     }
 
     button {
+      font-weight: 700;
       cursor: pointer;
-      font-weight: 600;
     }
 
-    button:hover:not(:disabled) {
-      transform: translateY(-1px);
-      border-color: rgba(255, 255, 255, 0.35);
+    button:active:not(:disabled) {
+      transform: scale(0.97);
     }
 
     button:disabled {
-      opacity: 0.4;
+      opacity: 0.38;
       cursor: not-allowed;
     }
 
-    .btn-primary {
+    .btn-new {
       background: linear-gradient(135deg, rgba(0, 255, 102, 0.24), rgba(255, 238, 0, 0.24));
       border-color: rgba(0, 255, 102, 0.55);
     }
 
-    .scoreboard {
+    /* Placar compacto Verde vs Amarelo */
+    .scores-row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      gap: 7px;
     }
 
-    .player-card {
+    .score-card {
       background: var(--bg-panel);
-      border: 2px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 12px 16px;
+      border: 2px solid var(--border-line);
+      border-radius: 12px;
+      padding: 6px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      gap: 8px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
 
-    .player-card.p1.active {
-      border-color: var(--p1-color);
-      box-shadow: var(--p1-glow);
+    .score-card.p1.active {
+      border-color: var(--green-neon);
+      box-shadow: var(--green-glow);
     }
 
-    .player-card.p2.active {
-      border-color: var(--p2-color);
-      box-shadow: var(--p2-glow);
+    .score-card.p2.active {
+      border-color: var(--yellow-neon);
+      box-shadow: var(--yellow-glow);
     }
 
-    .player-meta {
+    .score-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
       min-width: 0;
-      flex: 1;
     }
 
-    .neon-swatch {
-      width: 18px;
-      height: 18px;
+    .dot-badge {
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       flex-shrink: 0;
     }
 
-    .p1 .neon-swatch {
-      background: var(--p1-color);
-      box-shadow: var(--p1-glow);
+    .p1 .dot-badge {
+      background: var(--green-neon);
+      box-shadow: 0 0 10px var(--green-neon);
     }
 
-    .p2 .neon-swatch {
-      background: var(--p2-color);
-      box-shadow: var(--p2-glow);
+    .p2 .dot-badge {
+      background: var(--yellow-neon);
+      box-shadow: 0 0 10px var(--yellow-neon);
     }
 
-    .name-inputs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      width: 100%;
+    .player-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .name-inputs input.name-field {
-      width: 125px;
-      padding: 5px 8px;
-      font-size: 0.85rem;
-    }
-
-    .name-inputs input.initial-field {
-      width: 48px;
+    .init-input {
+      width: 36px;
+      padding: 3px 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
       text-align: center;
       text-transform: uppercase;
-      font-weight: 700;
-      padding: 5px 6px;
-      font-size: 0.85rem;
     }
 
-    .score-box {
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .score-num {
-      font-size: 1.65rem;
-      font-weight: 800;
+    .score-val {
+      font-size: 1.25rem;
+      font-weight: 900;
       line-height: 1;
     }
 
-    .p1 .score-num {
-      color: var(--p1-color);
-      text-shadow: 0 0 14px rgba(0, 255, 102, 0.7);
+    .p1 .score-val {
+      color: var(--green-neon);
+      text-shadow: 0 0 10px rgba(0, 255, 102, 0.7);
     }
 
-    .p2 .score-num {
-      color: var(--p2-color);
-      text-shadow: 0 0 14px rgba(255, 238, 0, 0.7);
+    .p2 .score-val {
+      color: var(--yellow-neon);
+      text-shadow: 0 0 10px rgba(255, 238, 0, 0.7);
     }
 
-    .score-label {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .status-banner {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 10px 16px;
+    /* Linha única de estado */
+    .status-line {
+      background: var(--bg-control);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      padding: 6px 10px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.92rem;
+      font-size: 0.8rem;
     }
 
-    .board-wrapper {
+    .status-main {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-count {
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Tabuleiro grande e centralizado sem rolagem horizontal */
+    .board-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
       background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 16px;
+      border: 1px solid var(--border-line);
+      border-radius: 15px;
+      padding: 6px;
       display: flex;
-      justify-content: center;
       align-items: center;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-      overflow: auto;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
     }
 
     svg#board {
       width: 100%;
-      max-width: 780px;
-      height: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
       display: block;
-      touch-action: manipulation;
+      touch-action: none;
       user-select: none;
     }
 
-    .edge-hit {
-      cursor: pointer;
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.001);
-      pointer-events: stroke;
-    }
-
-    .edge-line {
+    /* Estilos SVG das arestas, caixas e pontos */
+    .box-cell {
       pointer-events: none;
-      stroke-linecap: round;
-      transition: stroke 0.12s ease, stroke-width 0.12s ease, filter 0.12s ease, opacity 0.12s ease;
     }
 
-    .edge-line.unclaimed {
-      stroke: rgba(255, 255, 255, 0.18);
-      stroke-width: 3;
+    .box-cell.closed-1 {
+      fill: var(--green-fill);
+      stroke: var(--green-neon);
+      stroke-width: 2.2;
     }
 
-    .edge-line.preview-p1 {
-      stroke: var(--p1-color);
-      stroke-width: 6.5;
-      opacity: 0.9;
-      filter: drop-shadow(0 0 8px rgba(0, 255, 102, 0.9));
+    .box-cell.closed-2 {
+      fill: var(--yellow-fill);
+      stroke: var(--yellow-neon);
+      stroke-width: 2.2;
     }
 
-    .edge-line.preview-p2 {
-      stroke: var(--p2-color);
-      stroke-width: 6.5;
-      opacity: 0.9;
-      filter: drop-shadow(0 0 8px rgba(255, 238, 0, 0.9));
-    }
-
-    .edge-line.claimed-1 {
-      stroke: var(--p1-color);
-      stroke-width: 6.5;
-      filter: drop-shadow(0 0 8px rgba(0, 255, 102, 0.95));
-    }
-
-    .edge-line.claimed-2 {
-      stroke: var(--p2-color);
-      stroke-width: 6.5;
-      filter: drop-shadow(0 0 8px rgba(255, 238, 0, 0.95));
-    }
-
-    .edge-line.last-move {
-      stroke-width: 8.5;
-    }
-
-    .box-rect {
-      pointer-events: none;
-      transition: fill 0.18s ease, stroke 0.18s ease;
-    }
-
-    .box-rect.open {
-      fill: transparent;
-      stroke: none;
-    }
-
-    .box-rect.owner-1 {
-      fill: var(--p1-soft);
-      stroke: var(--p1-color);
-      stroke-width: 2;
-    }
-
-    .box-rect.owner-2 {
-      fill: var(--p2-soft);
-      stroke: var(--p2-color);
-      stroke-width: 2;
-    }
-
-    .box-initial {
+    .box-letter {
       font-weight: 900;
       text-anchor: middle;
       dominant-baseline: central;
@@ -336,696 +291,660 @@
       user-select: none;
     }
 
-    .box-initial.owner-1 {
-      fill: var(--p1-color);
+    .box-letter.owner-1 {
+      fill: var(--green-neon);
       filter: drop-shadow(0 0 6px rgba(0, 255, 102, 0.85));
     }
 
-    .box-initial.owner-2 {
-      fill: var(--p2-color);
+    .box-letter.owner-2 {
+      fill: var(--yellow-neon);
       filter: drop-shadow(0 0 6px rgba(255, 238, 0, 0.85));
     }
 
-    .dot-point {
-      fill: #ffffff;
-      filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.65));
+    .edge-visual {
       pointer-events: none;
+      stroke-linecap: round;
     }
 
-    .rules-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 14px 18px;
-      font-size: 0.86rem;
-      color: var(--text-muted);
+    .edge-visual.open {
+      stroke: rgba(255, 255, 255, 0.22);
+      stroke-width: 3.5;
     }
 
-    .rules-box h2 {
-      margin: 0 0 8px;
-      font-size: 0.98rem;
-      color: var(--text-main);
+    .edge-visual.active-1 {
+      stroke: var(--green-neon);
+      stroke-width: 7;
+      filter: drop-shadow(0 0 8px rgba(0, 255, 102, 0.95));
     }
 
-    .rules-box ul {
-      margin: 0;
-      padding-left: 18px;
-      display: grid;
-      gap: 5px;
+    .edge-visual.active-2 {
+      stroke: var(--yellow-neon);
+      stroke-width: 7;
+      filter: drop-shadow(0 0 8px rgba(255, 238, 0, 0.95));
     }
 
-    @media (max-width: 680px) {
-      .scoreboard {
-        grid-template-columns: 1fr;
+    .edge-visual.last {
+      stroke-width: 9;
+    }
+
+    .edge-target {
+      fill: none;
+      stroke: #ffffff;
+      stroke-opacity: 0.001;
+      stroke-linecap: round;
+      cursor: pointer;
+      pointer-events: stroke;
+    }
+
+    .dot-node {
+      fill: #ffffff;
+      pointer-events: none;
+      filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7));
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 12px 16px;
+        gap: 10px;
       }
 
-      .name-inputs input.name-field {
-        width: 105px;
+      .app-shell {
+        gap: 10px;
+      }
+
+      .game-title {
+        font-size: 1.2rem;
+      }
+
+      select,
+      button,
+      input.init-input {
+        font-size: 0.85rem;
+        padding: 7px 10px;
+      }
+
+      .score-val {
+        font-size: 1.45rem;
       }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="title-group">
-      <h1>JOGO DOS PONTINHOS</h1>
-      <p>Ligue os pontos, feche quadradinhos e marque a sua inicial no centro.</p>
-    </div>
+  <div class="app-shell">
+    <header class="top-bar">
+      <h1 class="game-title">Marceo Pontinhos</h1>
 
-    <div class="controls-bar">
-      <select id="modeSelect" aria-label="Modo de jogo">
-        <option value="ai" selected>Contra Computador</option>
-        <option value="pvp">2 Jogadores</option>
-      </select>
+      <div class="controls">
+        <select id="modeSelect" aria-label="Modo de jogo">
+          <option value="ai" selected>vs PC</option>
+          <option value="pvp">2 Jogadores</option>
+        </select>
 
-      <select id="difficultySelect" aria-label="Nível do computador">
-        <option value="easy">PC: Fácil</option>
-        <option value="medium" selected>PC: Médio</option>
-        <option value="hard">PC: Difícil</option>
-      </select>
+        <select id="diffSelect" aria-label="Dificuldade do PC">
+          <option value="easy">Fácil</option>
+          <option value="medium" selected>Médio</option>
+          <option value="hard">Difícil</option>
+        </select>
 
-      <select id="gridSelect" aria-label="Tamanho da grelha">
-        <option value="6x6">6 × 6 pontos</option>
-        <option value="8x8" selected>8 × 8 pontos</option>
-        <option value="10x10">10 × 10 pontos</option>
-        <option value="12x14">12 × 14 pontos</option>
-      </select>
+        <select id="sizeSelect" aria-label="Tamanho da grelha">
+          <option value="6">6×6</option>
+          <option value="8" selected>8×8</option>
+          <option value="10">10×10</option>
+        </select>
 
-      <button id="undoBtn" type="button" disabled>Desfazer</button>
-      <button id="soundBtn" type="button">Som: Ligado</button>
-      <button id="resetBtn" class="btn-primary" type="button">Novo Jogo</button>
-    </div>
-  </header>
+        <button id="undoBtn" type="button" disabled>Desfazer</button>
+        <button id="soundBtn" type="button">Som</button>
+        <button id="newGameBtn" class="btn-new" type="button">Novo</button>
+      </div>
+    </header>
 
-  <section class="scoreboard" aria-label="Placar">
-    <div id="p1Card" class="player-card p1 active">
-      <div class="player-meta">
-        <span class="neon-swatch" aria-hidden="true"></span>
-        <div class="name-inputs">
-          <input id="p1Name" class="name-field" type="text" maxlength="16" value="Jogador 1" aria-label="Nome Jogador 1" />
-          <input id="p1Initial" class="initial-field" type="text" maxlength="2" value="J1" aria-label="Inicial Jogador 1" />
+    <section class="scores-row" aria-label="Pontuação">
+      <div id="p1Card" class="score-card p1 active">
+        <div class="score-left">
+          <span class="dot-badge" aria-hidden="true"></span>
+          <span id="p1Label" class="player-tag">Verde</span>
+          <input id="p1Init" class="init-input" type="text" maxlength="2" value="V" aria-label="Inicial Verde" />
         </div>
+        <span id="p1Score" class="score-val">0</span>
       </div>
-      <div class="score-box">
-        <div id="p1Score" class="score-num">0</div>
-        <div class="score-label">Caixas</div>
-      </div>
-    </div>
 
-    <div id="p2Card" class="player-card p2">
-      <div class="player-meta">
-        <span class="neon-swatch" aria-hidden="true"></span>
-        <div class="name-inputs">
-          <input id="p2Name" class="name-field" type="text" maxlength="16" value="Computador" aria-label="Nome Jogador 2 ou Computador" />
-          <input id="p2Initial" class="initial-field" type="text" maxlength="2" value="PC" aria-label="Inicial Jogador 2 ou Computador" />
+      <div id="p2Card" class="score-card p2">
+        <div class="score-left">
+          <span class="dot-badge" aria-hidden="true"></span>
+          <span id="p2Label" class="player-tag">PC</span>
+          <input id="p2Init" class="init-input" type="text" maxlength="2" value="A" aria-label="Inicial Amarelo" />
         </div>
+        <span id="p2Score" class="score-val">0</span>
       </div>
-      <div class="score-box">
-        <div id="p2Score" class="score-num">0</div>
-        <div class="score-label">Caixas</div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <div class="status-banner" role="status" aria-live="polite">
-    <strong id="statusText">Vez de Jogador 1</strong>
-    <span id="remainingText">0 / 0 quadradinhos fechados</span>
+    <div class="status-line" role="status" aria-live="polite">
+      <span id="statusText" class="status-main">Vez do Verde</span>
+      <span id="progressText" class="status-count">0 / 49</span>
+    </div>
+
+    <main class="board-stage">
+      <svg id="board" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" aria-label="Tabuleiro Marceo Pontinhos"></svg>
+    </main>
   </div>
 
-  <main class="board-wrapper">
-    <svg id="board" viewBox="0 0 700 700" aria-label="Tabuleiro do Jogo dos Pontinhos"></svg>
-  </main>
-
-  <section class="rules-box">
-    <h2>Como jogar</h2>
-    <ul>
-      <li>Em cada turno, clique ou toque entre dois pontos vizinhos (na horizontal ou na vertical) para traçar uma linha.</li>
-      <li>Quando você fecha os 4 lados de um quadradinho, ele ganha a sua cor neon, recebe a sua inicial no centro e você ganha <strong>outra jogada</strong>.</li>
-      <li>Vence quem fechar mais quadradinhos ao final do tabuleiro.</li>
-    </ul>
-  </section>
-
   <script>
-    const state = {
-      rows: 8,
-      cols: 8,
-      mode: 'ai',
-      difficulty: 'medium',
-      currentPlayer: 1, // 1 = verde neon, 2 = amarelo neon
-      hEdges: [],
-      vEdges: [],
-      boxes: [],
-      history: [],
-      lastMove: null,
-      gameOver: false,
-      aiTimer: null,
-      soundEnabled: true,
-      audioCtx: null
-    };
+    (function () {
+      'use strict';
 
-    const els = {
-      board: document.getElementById('board'),
-      modeSelect: document.getElementById('modeSelect'),
-      difficultySelect: document.getElementById('difficultySelect'),
-      gridSelect: document.getElementById('gridSelect'),
-      undoBtn: document.getElementById('undoBtn'),
-      soundBtn: document.getElementById('soundBtn'),
-      resetBtn: document.getElementById('resetBtn'),
-      p1Card: document.getElementById('p1Card'),
-      p2Card: document.getElementById('p2Card'),
-      p1Name: document.getElementById('p1Name'),
-      p2Name: document.getElementById('p2Name'),
-      p1Initial: document.getElementById('p1Initial'),
-      p2Initial: document.getElementById('p2Initial'),
-      p1Score: document.getElementById('p1Score'),
-      p2Score: document.getElementById('p2Score'),
-      statusText: document.getElementById('statusText'),
-      remainingText: document.getElementById('remainingText')
-    };
+      const SVG_NS = 'http://www.w3.org/2000/svg';
 
-    function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.08) {
-      if (!state.soundEnabled) return;
-      try {
-        if (!state.audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          state.audioCtx = new AudioContextClass();
+      const state = {
+        gridSize: 8,
+        mode: 'ai',        // 'ai' | 'pvp'
+        difficulty: 'medium', // 'easy' | 'medium' | 'hard'
+        turn: 1,           // 1 = Verde (#00ff66), 2 = Amarelo (#ffee00)
+        hEdges: [],        // [r][c] -> 0, 1, 2
+        vEdges: [],        // [r][c] -> 0, 1, 2
+        boxes: [],         // [r][c] -> 0, 1, 2
+        history: [],
+        lastEdge: null,
+        finished: false,
+        soundOn: true,
+        audioCtx: null,
+        aiTimer: null
+      };
+
+      const ui = {
+        board: document.getElementById('board'),
+        modeSelect: document.getElementById('modeSelect'),
+        diffSelect: document.getElementById('diffSelect'),
+        sizeSelect: document.getElementById('sizeSelect'),
+        undoBtn: document.getElementById('undoBtn'),
+        soundBtn: document.getElementById('soundBtn'),
+        newGameBtn: document.getElementById('newGameBtn'),
+        p1Card: document.getElementById('p1Card'),
+        p2Card: document.getElementById('p2Card'),
+        p1Label: document.getElementById('p1Label'),
+        p2Label: document.getElementById('p2Label'),
+        p1Init: document.getElementById('p1Init'),
+        p2Init: document.getElementById('p2Init'),
+        p1Score: document.getElementById('p1Score'),
+        p2Score: document.getElementById('p2Score'),
+        statusText: document.getElementById('statusText'),
+        progressText: document.getElementById('progressText')
+      };
+
+      function createSvg(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
         }
-        if (state.audioCtx.state === 'suspended') {
-          state.audioCtx.resume();
-        }
-        const osc = state.audioCtx.createOscillator();
-        const gain = state.audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
-        gain.gain.setValueAtTime(gainVal, state.audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(state.audioCtx.destination);
-        osc.start();
-        osc.stop(state.audioCtx.currentTime + duration);
-      } catch (_) {}
-    }
-
-    function getPlayerName(player) {
-      const raw = player === 1 ? els.p1Name.value.trim() : els.p2Name.value.trim();
-      if (raw) return raw;
-      return player === 1 ? 'Jogador 1' : (state.mode === 'ai' ? 'Computador' : 'Jogador 2');
-    }
-
-    function getPlayerInitial(player) {
-      const raw = player === 1 ? els.p1Initial.value.trim() : els.p2Initial.value.trim();
-      if (raw) return raw.toUpperCase().slice(0, 2);
-      return player === 1 ? 'J1' : (state.mode === 'ai' ? 'PC' : 'J2');
-    }
-
-    function parseGridSize(val) {
-      const [r, c] = val.split('x').map(Number);
-      return { rows: r || 8, cols: c || 8 };
-    }
-
-    function clearAiTimer() {
-      if (state.aiTimer !== null) {
-        clearTimeout(state.aiTimer);
-        state.aiTimer = null;
+        return el;
       }
-    }
 
-    function initGame() {
-      clearAiTimer();
-      const { rows, cols } = parseGridSize(els.gridSelect.value);
-      state.rows = rows;
-      state.cols = cols;
-      state.mode = els.modeSelect.value;
-      state.difficulty = els.difficultySelect.value;
-      state.currentPlayer = 1;
-      state.gameOver = false;
-      state.lastMove = null;
-      state.history = [];
-
-      els.difficultySelect.disabled = state.mode !== 'ai';
-
-      if (state.mode === 'ai') {
-        if (els.p2Name.value === 'Jogador 2' || !els.p2Name.value.trim()) {
-          els.p2Name.value = 'Computador';
-        }
-        if (els.p2Initial.value === 'J2' || !els.p2Initial.value.trim()) {
-          els.p2Initial.value = 'PC';
-        }
-      } else {
-        if (els.p2Name.value === 'Computador' || !els.p2Name.value.trim()) {
-          els.p2Name.value = 'Jogador 2';
-        }
-        if (els.p2Initial.value === 'PC' || !els.p2Initial.value.trim()) {
-          els.p2Initial.value = 'J2';
+      function beep(freq, ms = 75, kind = 'sine', vol = 0.07) {
+        if (!state.soundOn) return;
+        try {
+          if (!state.audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            state.audioCtx = new Ctx();
+          }
+          if (state.audioCtx.state === 'suspended') {
+            state.audioCtx.resume();
+          }
+          const osc = state.audioCtx.createOscillator();
+          const gain = state.audioCtx.createGain();
+          osc.type = kind;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(vol, state.audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + ms / 1000);
+          osc.connect(gain);
+          gain.connect(state.audioCtx.destination);
+          osc.start();
+          osc.stop(state.audioCtx.currentTime + ms / 1000);
+        } catch (_) {
+          // Ignora falhas de áudio em ambientes restritos
         }
       }
 
-      state.hEdges = Array.from({ length: rows }, () => Array(cols - 1).fill(0));
-      state.vEdges = Array.from({ length: rows - 1 }, () => Array(cols).fill(0));
-      state.boxes = Array.from({ length: rows - 1 }, () => Array(cols - 1).fill(0));
-
-      render();
-      maybeTriggerAiTurn();
-    }
-
-    function boxWallCount(r, c) {
-      if (r < 0 || c < 0 || r >= state.rows - 1 || c >= state.cols - 1) return 0;
-      let count = 0;
-      if (state.hEdges[r][c] !== 0) count++;
-      if (state.hEdges[r + 1][c] !== 0) count++;
-      if (state.vEdges[r][c] !== 0) count++;
-      if (state.vEdges[r][c + 1] !== 0) count++;
-      return count;
-    }
-
-    function checkAndClaimBoxes(type, r, c, player) {
-      const claimed = [];
-      if (type === 'h') {
-        if (r - 1 >= 0 && state.boxes[r - 1][c] === 0 && boxWallCount(r - 1, c) === 4) {
-          state.boxes[r - 1][c] = player;
-          claimed.push({ r: r - 1, c });
-        }
-        if (r < state.rows - 1 && state.boxes[r][c] === 0 && boxWallCount(r, c) === 4) {
-          state.boxes[r][c] = player;
-          claimed.push({ r, c });
-        }
-      } else {
-        if (c - 1 >= 0 && state.boxes[r][c - 1] === 0 && boxWallCount(r, c - 1) === 4) {
-          state.boxes[r][c - 1] = player;
-          claimed.push({ r, c: c - 1 });
-        }
-        if (c < state.cols - 1 && state.boxes[r][c] === 0 && boxWallCount(r, c) === 4) {
-          state.boxes[r][c] = player;
-          claimed.push({ r, c });
+      function clearAiTimer() {
+        if (state.aiTimer !== null) {
+          clearTimeout(state.aiTimer);
+          state.aiTimer = null;
         }
       }
-      return claimed;
-    }
 
-    function getScores() {
-      let p1 = 0;
-      let p2 = 0;
-      for (let r = 0; r < state.rows - 1; r++) {
-        for (let c = 0; c < state.cols - 1; c++) {
-          if (state.boxes[r][c] === 1) p1++;
-          else if (state.boxes[r][c] === 2) p2++;
-        }
+      function getInitial(player) {
+        const raw = player === 1 ? ui.p1Init.value.trim() : ui.p2Init.value.trim();
+        if (raw) return raw.toUpperCase().slice(0, 2);
+        return player === 1 ? 'V' : (state.mode === 'ai' ? 'PC' : 'A');
       }
-      return { p1, p2, total: (state.rows - 1) * (state.cols - 1) };
-    }
 
-    function applyMove(type, r, c, fromAi = false) {
-      if (state.gameOver) return false;
-      if (state.mode === 'ai' && state.currentPlayer === 2 && !fromAi) return false;
+      function getPlayerName(player) {
+        if (player === 1) return 'Verde';
+        return state.mode === 'ai' ? 'PC' : 'Amarelo';
+      }
 
-      if (type === 'h') {
-        if (r < 0 || r >= state.rows || c < 0 || c >= state.cols - 1 || state.hEdges[r][c] !== 0) {
+      function resetGame() {
+        clearAiTimer();
+        const n = parseInt(ui.sizeSelect.value, 10) || 8;
+        state.gridSize = n;
+        state.mode = ui.modeSelect.value;
+        state.difficulty = ui.diffSelect.value;
+        state.turn = 1;
+        state.finished = false;
+        state.lastEdge = null;
+        state.history = [];
+
+        ui.diffSelect.disabled = state.mode !== 'ai';
+        ui.p2Label.textContent = state.mode === 'ai' ? 'PC' : 'Amarelo';
+        if (state.mode === 'ai' && (ui.p2Init.value === 'A' || !ui.p2Init.value.trim())) {
+          ui.p2Init.value = 'PC';
+        } else if (state.mode === 'pvp' && (ui.p2Init.value === 'PC' || !ui.p2Init.value.trim())) {
+          ui.p2Init.value = 'A';
+        }
+
+        state.hEdges = Array.from({ length: n }, () => Array(n - 1).fill(0));
+        state.vEdges = Array.from({ length: n - 1 }, () => Array(n).fill(0));
+        state.boxes = Array.from({ length: n - 1 }, () => Array(n - 1).fill(0));
+
+        render();
+        queueAiIfNeeded();
+      }
+
+      function countSides(r, c) {
+        const b = state.gridSize - 1;
+        if (r < 0 || c < 0 || r >= b || c >= b) return 0;
+        let sides = 0;
+        if (state.hEdges[r][c] !== 0) sides++;
+        if (state.hEdges[r + 1][c] !== 0) sides++;
+        if (state.vEdges[r][c] !== 0) sides++;
+        if (state.vEdges[r][c + 1] !== 0) sides++;
+        return sides;
+      }
+
+      function claimCompletedBoxes(kind, r, c, player) {
+        const b = state.gridSize - 1;
+        const won = [];
+        if (kind === 'h') {
+          if (r - 1 >= 0 && state.boxes[r - 1][c] === 0 && countSides(r - 1, c) === 4) {
+            state.boxes[r - 1][c] = player;
+            won.push({ r: r - 1, c });
+          }
+          if (r < b && state.boxes[r][c] === 0 && countSides(r, c) === 4) {
+            state.boxes[r][c] = player;
+            won.push({ r, c });
+          }
+        } else {
+          if (c - 1 >= 0 && state.boxes[r][c - 1] === 0 && countSides(r, c - 1) === 4) {
+            state.boxes[r][c - 1] = player;
+            won.push({ r, c: c - 1 });
+          }
+          if (c < b && state.boxes[r][c] === 0 && countSides(r, c) === 4) {
+            state.boxes[r][c] = player;
+            won.push({ r, c });
+          }
+        }
+        return won;
+      }
+
+      function computeScores() {
+        const b = state.gridSize - 1;
+        let s1 = 0;
+        let s2 = 0;
+        for (let r = 0; r < b; r++) {
+          for (let c = 0; c < b; c++) {
+            if (state.boxes[r][c] === 1) s1++;
+            else if (state.boxes[r][c] === 2) s2++;
+          }
+        }
+        return { s1, s2, total: b * b };
+      }
+
+      function playEdge(kind, r, c, isAiMove = false) {
+        if (state.finished) return false;
+        if (state.mode === 'ai' && state.turn === 2 && !isAiMove) return false;
+
+        const n = state.gridSize;
+        if (kind === 'h') {
+          if (r < 0 || r >= n || c < 0 || c >= n - 1 || state.hEdges[r][c] !== 0) return false;
+          state.hEdges[r][c] = state.turn;
+        } else if (kind === 'v') {
+          if (r < 0 || r >= n - 1 || c < 0 || c >= n || state.vEdges[r][c] !== 0) return false;
+          state.vEdges[r][c] = state.turn;
+        } else {
           return false;
         }
-        state.hEdges[r][c] = state.currentPlayer;
-      } else if (type === 'v') {
-        if (r < 0 || r >= state.rows - 1 || c < 0 || c >= state.cols || state.vEdges[r][c] !== 0) {
-          return false;
+
+        const actor = state.turn;
+        const wonBoxes = claimCompletedBoxes(kind, r, c, actor);
+
+        state.history.push({
+          kind,
+          r,
+          c,
+          actor,
+          wonBoxes,
+          prevLastEdge: state.lastEdge
+        });
+        state.lastEdge = { kind, r, c, actor };
+
+        const { s1, s2, total } = computeScores();
+        if (s1 + s2 >= total) {
+          state.finished = true;
+          beep(659.25, 160, 'triangle', 0.09);
+        } else if (wonBoxes.length > 0) {
+          state.turn = actor;
+          beep(587.33, 100, 'triangle', 0.08);
+        } else {
+          state.turn = actor === 1 ? 2 : 1;
+          beep(actor === 1 ? 392 : 330, 65, 'sine', 0.06);
         }
-        state.vEdges[r][c] = state.currentPlayer;
-      } else {
-        return false;
+
+        render();
+        queueAiIfNeeded();
+        return true;
       }
 
-      const prevPlayer = state.currentPlayer;
-      const claimedBoxes = checkAndClaimBoxes(type, r, c, prevPlayer);
+      function undo() {
+        if (state.history.length === 0) return;
+        clearAiTimer();
 
-      state.history.push({
-        type,
-        r,
-        c,
-        player: prevPlayer,
-        claimedBoxes,
-        prevLastMove: state.lastMove
+        do {
+          const entry = state.history.pop();
+          if (!entry) break;
+          if (entry.kind === 'h') {
+            state.hEdges[entry.r][entry.c] = 0;
+          } else {
+            state.vEdges[entry.r][entry.c] = 0;
+          }
+          for (const box of entry.wonBoxes) {
+            state.boxes[box.r][box.c] = 0;
+          }
+          state.turn = entry.actor;
+          state.lastEdge = entry.prevLastEdge;
+          state.finished = false;
+        } while (state.mode === 'ai' && state.turn === 2 && state.history.length > 0);
+
+        render();
+        queueAiIfNeeded();
+      }
+
+      function listOpenEdges() {
+        const n = state.gridSize;
+        const list = [];
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n - 1; c++) {
+            if (state.hEdges[r][c] === 0) list.push({ kind: 'h', r, c });
+          }
+        }
+        for (let r = 0; r < n - 1; r++) {
+          for (let c = 0; c < n; c++) {
+            if (state.vEdges[r][c] === 0) list.push({ kind: 'v', r, c });
+          }
+        }
+        return list;
+      }
+
+      function scoreCandidate(edge) {
+        const b = state.gridSize - 1;
+        let closes = 0;
+        let makesThree = false;
+        const neighbors = [];
+
+        if (edge.kind === 'h') {
+          if (edge.r - 1 >= 0) neighbors.push({ r: edge.r - 1, c: edge.c });
+          if (edge.r < b) neighbors.push({ r: edge.r, c: edge.c });
+        } else {
+          if (edge.c - 1 >= 0) neighbors.push({ r: edge.r, c: edge.c - 1 });
+          if (edge.c < b) neighbors.push({ r: edge.r, c: edge.c });
+        }
+
+        for (const nb of neighbors) {
+          const nextCount = countSides(nb.r, nb.c) + 1;
+          if (nextCount === 4) closes++;
+          if (nextCount === 3) makesThree++;
+        }
+
+        return { closes, makesThree };
+      }
+
+      function pickAiMove() {
+        const open = listOpenEdges();
+        if (open.length === 0) return null;
+
+        if (state.difficulty === 'easy') {
+          return open[Math.floor(Math.random() * open.length)];
+        }
+
+        const finishers = [];
+        const safe = [];
+        const risky = [];
+
+        for (const edge of open) {
+          const info = scoreCandidate(edge);
+          if (info.closes > 0) finishers.push({ edge, closes: info.closes });
+          else if (!info.makesThree) safe.push(edge);
+          else risky.push(edge);
+        }
+
+        if (finishers.length > 0) {
+          finishers.sort((a, b) => b.closes - a.closes);
+          const best = finishers[0].closes;
+          const top = finishers.filter(item => item.closes === best);
+          return top[Math.floor(Math.random() * top.length)].edge;
+        }
+
+        if (state.difficulty === 'medium') {
+          const pool = safe.length > 0 ? safe : risky;
+          return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        if (safe.length > 0) {
+          return safe[Math.floor(Math.random() * safe.length)];
+        }
+
+        risky.sort((a, b) => scoreCandidate(a).makesThree - scoreCandidate(b).makesThree);
+        return risky[0];
+      }
+
+      function queueAiIfNeeded() {
+        clearAiTimer();
+        if (state.finished) return;
+        if (state.mode !== 'ai' || state.turn !== 2) return;
+
+        state.aiTimer = setTimeout(() => {
+          state.aiTimer = null;
+          const move = pickAiMove();
+          if (move) playEdge(move.kind, move.r, move.c, true);
+        }, 280);
+      }
+
+      function renderBoard() {
+        const svg = ui.board;
+        while (svg.firstChild) {
+          svg.removeChild(svg.firstChild);
+        }
+
+        const n = state.gridSize;
+        const boxesCount = n - 1;
+        const spacing = 80;
+        const margin = 24;
+        const size = margin * 2 + boxesCount * spacing;
+
+        svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+
+        const canTap = !state.finished && !(state.mode === 'ai' && state.turn === 2);
+        const init1 = getInitial(1);
+        const init2 = getInitial(2);
+        const letterSize = Math.round(spacing * 0.42);
+        const hitStroke = Math.round(spacing * 0.56);
+
+        // 1. Caixas fechadas e iniciais
+        for (let r = 0; r < boxesCount; r++) {
+          for (let c = 0; c < boxesCount; c++) {
+            const owner = state.boxes[r][c];
+            const x = margin + c * spacing;
+            const y = margin + r * spacing;
+
+            if (owner === 1 || owner === 2) {
+              svg.appendChild(createSvg('rect', {
+                x: x + 3,
+                y: y + 3,
+                width: spacing - 6,
+                height: spacing - 6,
+                rx: 8,
+                ry: 8,
+                class: `box-cell closed-${owner}`
+              }));
+
+              const txt = createSvg('text', {
+                x: x + spacing / 2,
+                y: y + spacing / 2,
+                'font-size': letterSize,
+                class: `box-letter owner-${owner}`
+              });
+              txt.textContent = owner === 1 ? init1 : init2;
+              svg.appendChild(txt);
+            }
+          }
+        }
+
+        function bindEdge(kind, r, c, x1, y1, x2, y2, owner) {
+          const isLast =
+            state.lastEdge &&
+            state.lastEdge.kind === kind &&
+            state.lastEdge.r === r &&
+            state.lastEdge.c === c;
+
+          const visClass =
+            owner === 1
+              ? `edge-visual active-1${isLast ? ' last' : ''}`
+              : owner === 2
+                ? `edge-visual active-2${isLast ? ' last' : ''}`
+                : 'edge-visual open';
+
+          const visualLine = createSvg('line', {
+            x1,
+            y1,
+            x2,
+            y2,
+            class: visClass
+          });
+
+          const hitLine = createSvg('line', {
+            x1,
+            y1,
+            x2,
+            y2,
+            'stroke-width': hitStroke,
+            class: 'edge-target'
+          });
+
+          if (owner === 0 && canTap) {
+            let triggered = false;
+            const handleActivate = (ev) => {
+              if (ev.type === 'pointerdown') {
+                ev.preventDefault();
+                triggered = true;
+                playEdge(kind, r, c, false);
+              } else if (ev.type === 'click') {
+                if (triggered) {
+                  triggered = false;
+                  return;
+                }
+                playEdge(kind, r, c, false);
+              }
+            };
+
+            hitLine.addEventListener('pointerdown', handleActivate);
+            hitLine.addEventListener('click', handleActivate);
+          }
+
+          svg.appendChild(visualLine);
+          svg.appendChild(hitLine);
+        }
+
+        // 2. Linhas horizontais
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < boxesCount; c++) {
+            const x1 = margin + c * spacing;
+            const y1 = margin + r * spacing;
+            const x2 = x1 + spacing;
+            bindEdge('h', r, c, x1, y1, x2, y1, state.hEdges[r][c]);
+          }
+        }
+
+        // 3. Linhas verticais
+        for (let r = 0; r < boxesCount; r++) {
+          for (let c = 0; c < n; c++) {
+            const x1 = margin + c * spacing;
+            const y1 = margin + r * spacing;
+            const y2 = y1 + spacing;
+            bindEdge('v', r, c, x1, y1, x1, y2, state.vEdges[r][c]);
+          }
+        }
+
+        // 4. Pontinhos no topo
+        const dotR = Math.max(5.5, Math.min(8.5, spacing * 0.1));
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            svg.appendChild(createSvg('circle', {
+              cx: margin + c * spacing,
+              cy: margin + r * spacing,
+              r: dotR,
+              class: 'dot-node'
+            }));
+          }
+        }
+      }
+
+      function renderHud() {
+        const { s1, s2, total } = computeScores();
+        ui.p1Score.textContent = String(s1);
+        ui.p2Score.textContent = String(s2);
+        ui.progressText.textContent = `${s1 + s2} / ${total}`;
+
+        ui.p1Card.classList.toggle('active', !state.finished && state.turn === 1);
+        ui.p2Card.classList.toggle('active', !state.finished && state.turn === 2);
+        ui.undoBtn.disabled = state.history.length === 0;
+
+        const name1 = getPlayerName(1);
+        const name2 = getPlayerName(2);
+
+        if (state.finished) {
+          if (s1 > s2) ui.statusText.textContent = `Vitória: ${name1} (${s1}–${s2})`;
+          else if (s2 > s1) ui.statusText.textContent = `Vitória: ${name2} (${s2}–${s1})`;
+          else ui.statusText.textContent = `Empate (${s1}–${s2})`;
+        } else if (state.mode === 'ai' && state.turn === 2) {
+          ui.statusText.textContent = 'PC a jogar...';
+        } else {
+          const prev = state.history[state.history.length - 1];
+          const bonus = prev && prev.actor === state.turn && prev.wonBoxes.length > 0;
+          ui.statusText.textContent = bonus
+            ? `Mais uma jogada: ${getPlayerName(state.turn)}`
+            : `Vez: ${getPlayerName(state.turn)}`;
+        }
+      }
+
+      function render() {
+        renderBoard();
+        renderHud();
+      }
+
+      ui.modeSelect.addEventListener('change', resetGame);
+      ui.diffSelect.addEventListener('change', resetGame);
+      ui.sizeSelect.addEventListener('change', resetGame);
+      ui.newGameBtn.addEventListener('click', resetGame);
+      ui.undoBtn.addEventListener('click', undo);
+
+      ui.soundBtn.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        ui.soundBtn.textContent = state.soundOn ? 'Som' : 'Mudo';
       });
-      state.lastMove = { type, r, c, player: prevPlayer };
 
-      const scores = getScores();
-      if (scores.p1 + scores.p2 === scores.total) {
-        state.gameOver = true;
-        playTone(660, 0.16, 'triangle', 0.1);
-      } else if (claimedBoxes.length > 0) {
-        state.currentPlayer = prevPlayer;
-        playTone(587.33, 0.11, 'triangle', 0.09);
-      } else {
-        state.currentPlayer = prevPlayer === 1 ? 2 : 1;
-        playTone(prevPlayer === 1 ? 392 : 330, 0.07, 'sine', 0.06);
-      }
+      ui.p1Init.addEventListener('input', renderBoard);
+      ui.p2Init.addEventListener('input', renderBoard);
 
-      render();
-      maybeTriggerAiTurn();
-      return true;
-    }
-
-    function undoMove() {
-      if (state.history.length === 0) return;
-      clearAiTimer();
-
-      do {
-        const last = state.history.pop();
-        if (!last) break;
-        if (last.type === 'h') {
-          state.hEdges[last.r][last.c] = 0;
-        } else {
-          state.vEdges[last.r][last.c] = 0;
-        }
-        for (const b of last.claimedBoxes) {
-          state.boxes[b.r][b.c] = 0;
-        }
-        state.currentPlayer = last.player;
-        state.lastMove = last.prevLastMove;
-        state.gameOver = false;
-      } while (
-        state.mode === 'ai' &&
-        state.currentPlayer === 2 &&
-        state.history.length > 0
-      );
-
-      render();
-      maybeTriggerAiTurn();
-    }
-
-    function getAvailableMoves() {
-      const moves = [];
-      for (let r = 0; r < state.rows; r++) {
-        for (let c = 0; c < state.cols - 1; c++) {
-          if (state.hEdges[r][c] === 0) moves.push({ type: 'h', r, c });
-        }
-      }
-      for (let r = 0; r < state.rows - 1; r++) {
-        for (let c = 0; c < state.cols; c++) {
-          if (state.vEdges[r][c] === 0) moves.push({ type: 'v', r, c });
-        }
-      }
-      return moves;
-    }
-
-    function evaluateMove(move) {
-      let boxesCompleted = 0;
-      let createsThirdWall = false;
-
-      const adjacentBoxes = [];
-      if (move.type === 'h') {
-        if (move.r - 1 >= 0) adjacentBoxes.push({ r: move.r - 1, c: move.c });
-        if (move.r < state.rows - 1) adjacentBoxes.push({ r: move.r, c: move.c });
-      } else {
-        if (move.c - 1 >= 0) adjacentBoxes.push({ r: move.r, c: move.c - 1 });
-        if (move.c < state.cols - 1) adjacentBoxes.push({ r: move.r, c: move.c });
-      }
-
-      for (const b of adjacentBoxes) {
-        const nextWalls = boxWallCount(b.r, b.c) + 1;
-        if (nextWalls === 4) boxesCompleted++;
-        if (nextWalls === 3) createsThirdWall = true;
-      }
-
-      return { boxesCompleted, createsThirdWall };
-    }
-
-    function chooseAiMove() {
-      const moves = getAvailableMoves();
-      if (moves.length === 0) return null;
-
-      if (state.difficulty === 'easy') {
-        return moves[Math.floor(Math.random() * moves.length)];
-      }
-
-      const completingMoves = [];
-      const safeMoves = [];
-      const riskyMoves = [];
-
-      for (const m of moves) {
-        const info = evaluateMove(m);
-        if (info.boxesCompleted > 0) {
-          completingMoves.push({ move: m, count: info.boxesCompleted });
-        } else if (!info.createsThirdWall) {
-          safeMoves.push(m);
-        } else {
-          riskyMoves.push(m);
-        }
-      }
-
-      if (completingMoves.length > 0) {
-        completingMoves.sort((a, b) => b.count - a.count);
-        const bestCount = completingMoves[0].count;
-        const top = completingMoves.filter(item => item.count === bestCount);
-        return top[Math.floor(Math.random() * top.length)].move;
-      }
-
-      if (state.difficulty === 'medium') {
-        if (safeMoves.length > 0) {
-          return safeMoves[Math.floor(Math.random() * safeMoves.length)];
-        }
-        return riskyMoves[Math.floor(Math.random() * riskyMoves.length)];
-      }
-
-      if (safeMoves.length > 0) {
-        return safeMoves[Math.floor(Math.random() * safeMoves.length)];
-      }
-
-      riskyMoves.sort((a, b) => {
-        const aInfo = evaluateMove(a);
-        const bInfo = evaluateMove(b);
-        return (aInfo.createsThirdWall ? 1 : 0) - (bInfo.createsThirdWall ? 1 : 0);
-      });
-      return riskyMoves[0];
-    }
-
-    function maybeTriggerAiTurn() {
-      clearAiTimer();
-      if (state.gameOver) return;
-      if (state.mode !== 'ai') return;
-      if (state.currentPlayer !== 2) return;
-
-      state.aiTimer = setTimeout(() => {
-        state.aiTimer = null;
-        const aiMove = chooseAiMove();
-        if (aiMove) {
-          applyMove(aiMove.type, aiMove.r, aiMove.c, true);
-        }
-      }, 340);
-    }
-
-    function createSvgEl(tag, attrs = {}) {
-      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-      for (const [k, v] of Object.entries(attrs)) {
-        el.setAttribute(k, String(v));
-      }
-      return el;
-    }
-
-    function renderBoard() {
-      const svg = els.board;
-      svg.innerHTML = '';
-
-      const pad = 44;
-      const cellSize = 68;
-      const width = pad * 2 + (state.cols - 1) * cellSize;
-      const height = pad * 2 + (state.rows - 1) * cellSize;
-      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-
-      const canHumanInteract = !state.gameOver && !(state.mode === 'ai' && state.currentPlayer === 2);
-      const previewClass = state.currentPlayer === 1 ? 'preview-p1' : 'preview-p2';
-
-      const p1Init = getPlayerInitial(1);
-      const p2Init = getPlayerInitial(2);
-      const initialFontSize = Math.max(15, Math.min(26, Math.round(cellSize * 0.36)));
-
-      for (let r = 0; r < state.rows - 1; r++) {
-        for (let c = 0; c < state.cols - 1; c++) {
-          const owner = state.boxes[r][c];
-          const x = pad + c * cellSize + 3;
-          const y = pad + r * cellSize + 3;
-          const size = Math.max(10, cellSize - 6);
-
-          const rect = createSvgEl('rect', {
-            x,
-            y,
-            width: size,
-            height: size,
-            rx: 8,
-            ry: 8,
-            class: `box-rect ${owner === 1 ? 'owner-1' : owner === 2 ? 'owner-2' : 'open'}`
-          });
-          svg.appendChild(rect);
-
-          if (owner === 1 || owner === 2) {
-            const label = createSvgEl('text', {
-              x: pad + c * cellSize + cellSize / 2,
-              y: pad + r * cellSize + cellSize / 2,
-              'font-size': initialFontSize,
-              class: `box-initial ${owner === 1 ? 'owner-1' : 'owner-2'}`
-            });
-            label.textContent = owner === 1 ? p1Init : p2Init;
-            svg.appendChild(label);
-          }
-        }
-      }
-
-      const hitThickness = Math.min(36, Math.max(24, cellSize * 0.45));
-
-      for (let r = 0; r < state.rows; r++) {
-        for (let c = 0; c < state.cols - 1; c++) {
-          const x1 = pad + c * cellSize;
-          const y1 = pad + r * cellSize;
-          const x2 = pad + (c + 1) * cellSize;
-          const y2 = y1;
-          const owner = state.hEdges[r][c];
-          const isLast = state.lastMove && state.lastMove.type === 'h' && state.lastMove.r === r && state.lastMove.c === c;
-
-          const line = createSvgEl('line', {
-            x1,
-            y1,
-            x2,
-            y2,
-            class: `edge-line ${owner === 1 ? 'claimed-1' : owner === 2 ? 'claimed-2' : 'unclaimed'} ${isLast ? 'last-move' : ''}`
-          });
-
-          const hit = createSvgEl('line', {
-            x1,
-            y1,
-            x2,
-            y2,
-            'stroke-width': hitThickness,
-            'stroke-linecap': 'round',
-            class: 'edge-hit'
-          });
-
-          if (owner === 0 && canHumanInteract) {
-            hit.addEventListener('pointerenter', () => {
-              if (state.hEdges[r][c] === 0) line.classList.add(previewClass);
-            });
-            hit.addEventListener('pointerleave', () => {
-              line.classList.remove('preview-p1', 'preview-p2');
-            });
-            hit.addEventListener('click', () => {
-              applyMove('h', r, c, false);
-            });
-          }
-
-          svg.appendChild(line);
-          svg.appendChild(hit);
-        }
-      }
-
-      for (let r = 0; r < state.rows - 1; r++) {
-        for (let c = 0; c < state.cols; c++) {
-          const x1 = pad + c * cellSize;
-          const y1 = pad + r * cellSize;
-          const x2 = x1;
-          const y2 = pad + (r + 1) * cellSize;
-          const owner = state.vEdges[r][c];
-          const isLast = state.lastMove && state.lastMove.type === 'v' && state.lastMove.r === r && state.lastMove.c === c;
-
-          const line = createSvgEl('line', {
-            x1,
-            y1,
-            x2,
-            y2,
-            class: `edge-line ${owner === 1 ? 'claimed-1' : owner === 2 ? 'claimed-2' : 'unclaimed'} ${isLast ? 'last-move' : ''}`
-          });
-
-          const hit = createSvgEl('line', {
-            x1,
-            y1,
-            x2,
-            y2,
-            'stroke-width': hitThickness,
-            'stroke-linecap': 'round',
-            class: 'edge-hit'
-          });
-
-          if (owner === 0 && canHumanInteract) {
-            hit.addEventListener('pointerenter', () => {
-              if (state.vEdges[r][c] === 0) line.classList.add(previewClass);
-            });
-            hit.addEventListener('pointerleave', () => {
-              line.classList.remove('preview-p1', 'preview-p2');
-            });
-            hit.addEventListener('click', () => {
-              applyMove('v', r, c, false);
-            });
-          }
-
-          svg.appendChild(line);
-          svg.appendChild(hit);
-        }
-      }
-
-      const dotRadius = Math.max(4.5, Math.min(7.5, cellSize * 0.1));
-      for (let r = 0; r < state.rows; r++) {
-        for (let c = 0; c < state.cols; c++) {
-          const dot = createSvgEl('circle', {
-            cx: pad + c * cellSize,
-            cy: pad + r * cellSize,
-            r: dotRadius,
-            class: 'dot-point'
-          });
-          svg.appendChild(dot);
-        }
-      }
-    }
-
-    function renderHud() {
-      const scores = getScores();
-      els.p1Score.textContent = scores.p1;
-      els.p2Score.textContent = scores.p2;
-      els.remainingText.textContent = `${scores.p1 + scores.p2} / ${scores.total} quadradinhos fechados`;
-
-      els.p1Card.classList.toggle('active', !state.gameOver && state.currentPlayer === 1);
-      els.p2Card.classList.toggle('active', !state.gameOver && state.currentPlayer === 2);
-
-      els.undoBtn.disabled = state.history.length === 0;
-
-      const n1 = getPlayerName(1);
-      const n2 = getPlayerName(2);
-
-      if (state.gameOver) {
-        if (scores.p1 > scores.p2) {
-          els.statusText.textContent = `Fim de jogo! ${n1} venceu por ${scores.p1} a ${scores.p2}!`;
-        } else if (scores.p2 > scores.p1) {
-          els.statusText.textContent = `Fim de jogo! ${n2} venceu por ${scores.p2} a ${scores.p1}!`;
-        } else {
-          els.statusText.textContent = `Fim de jogo! Empate em ${scores.p1} quadradinhos!`;
-        }
-      } else if (state.mode === 'ai' && state.currentPlayer === 2) {
-        els.statusText.textContent = `${n2} está a pensar...`;
-      } else {
-        const activeName = state.currentPlayer === 1 ? n1 : n2;
-        const lastStep = state.history[state.history.length - 1];
-        const extraTurn = lastStep && lastStep.player === state.currentPlayer && lastStep.claimedBoxes.length > 0;
-        els.statusText.textContent = extraTurn
-          ? `Quadradinho fechado! Nova jogada de ${activeName}`
-          : `Vez de ${activeName}`;
-      }
-    }
-
-    function render() {
-      renderBoard();
-      renderHud();
-    }
-
-    els.modeSelect.addEventListener('change', initGame);
-    els.difficultySelect.addEventListener('change', initGame);
-    els.gridSelect.addEventListener('change', initGame);
-    els.resetBtn.addEventListener('click', initGame);
-    els.undoBtn.addEventListener('click', undoMove);
-
-    els.soundBtn.addEventListener('click', () => {
-      state.soundEnabled = !state.soundEnabled;
-      els.soundBtn.textContent = state.soundEnabled ? 'Som: Ligado' : 'Som: Mudo';
-    });
-
-    for (const input of [els.p1Name, els.p2Name, els.p1Initial, els.p2Initial]) {
-      input.addEventListener('input', renderHud);
-    }
-
-    initGame();
+      resetGame();
+    })();
   </script>
 </body>
 </html>
