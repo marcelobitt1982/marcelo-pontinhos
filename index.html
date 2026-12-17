@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jogo dos Pontinhos — Neon</title>
+  <style>
+    :root {
+      --bg-dark: #06080e;
+      --bg-panel: #0d1220;
+      --bg-card: #141c30;
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --text-main: #f4f7fb;
+      --text-muted: #9aa7bd;
+
+      --p1-color: #00ff66;
+      --p1-soft: rgba(0, 255, 102, 0.28);
+      --p1-glow: 0 0 12px rgba(0, 255, 102, 0.85), 0 0 26px rgba(0, 255, 102, 0.45);
+
+      --p2-color: #ffee00;
+      --p2-soft: rgba(255, 238, 0, 0.28);
+      --p2-glow: 0 0 12px rgba(255, 238, 0, 0.85), 0 0 26px rgba(255, 238, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 255, 102, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(255, 238, 0, 0.14), transparent 42%),
+        var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    header,
+    .scoreboard,
+    .status-banner,
+    .board-wrapper,
+    .rules-box {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, var(--p1-color), #ffffff, var(--p2-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-group p {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select,
+    button,
+    input[type="text"] {
+      font-family: inherit;
+      font-size: 0.88rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 8px 12px;
+      outline: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(0, 255, 102, 0.24), rgba(255, 238, 0, 0.24));
+      border-color: rgba(0, 255, 102, 0.55);
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .player-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .player-card.p1.active {
+      border-color: var(--p1-color);
+      box-shadow: var(--p1-glow);
+    }
+
+    .player-card.p2.active {
+      border-color: var(--p2-color);
+      box-shadow: var(--p2-glow);
+    }
+
+    .player-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .neon-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .p1 .neon-swatch {
+      background: var(--p1-color);
+      box-shadow: var(--p1-glow);
+    }
+
+    .p2 .neon-swatch {
+      background: var(--p2-color);
+      box-shadow: var(--p2-glow);
+    }
+
+    .name-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .name-inputs input.name-field {
+      width: 125px;
+      padding: 5px 8px;
+      font-size: 0.85rem;
+    }
+
+    .name-inputs input.initial-field {
+      width: 48px;
+      text-align: center;
+      text-transform: uppercase;
+      font-weight: 700;
+      padding: 5px 6px;
+      font-size: 0.85rem;
+    }
+
+    .score-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .score-num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .p1 .score-num {
+      color: var(--p1-color);
+      text-shadow: 0 0 14px rgba(0, 255, 102, 0.7);
+    }
+
+    .p2 .score-num {
+      color: var(--p2-color);
+      text-shadow: 0 0 14px rgba(255, 238, 0, 0.7);
+    }
+
+    .score-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .status-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+
+    .board-wrapper {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      overflow: auto;
+    }
+
+    svg#board {
+      width: 100%;
+      max-width: 780px;
+      height: auto;
+      display: block;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .edge-hit {
+      cursor: pointer;
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.001);
+      pointer-events: stroke;
+    }
+
+    .edge-line {
+      pointer-events: none;
+      stroke-linecap: round;
+      transition: stroke 0.12s ease, stroke-width 0.12s ease, filter 0.12s ease, opacity 0.12s ease;
+    }
+
+    .edge-line.unclaimed {
+      stroke: rgba(255, 255, 255, 0.18);
+      stroke-width: 3;
+    }
+
+    .edge-line.preview-p1 {
+      stroke: var(--p1-color);
+      stroke-width: 6.5;
+      opacity: 0.9;
+      filter: drop-shadow(0 0 8px rgba(0, 255, 102, 0.9));
+    }
+
+    .edge-line.preview-p2 {
+      stroke: var(--p2-color);
+      stroke-width: 6.5;
+      opacity: 0.9;
+      filter: drop-shadow(0 0 8px rgba(255, 238, 0, 0.9));
+    }
+
+    .edge-line.claimed-1 {
+      stroke: var(--p1-color);
+      stroke-width: 6.5;
+      filter: drop-shadow(0 0 8px rgba(0, 255, 102, 0.95));
+    }
+
+    .edge-line.claimed-2 {
+      stroke: var(--p2-color);
+      stroke-width: 6.5;
+      filter: drop-shadow(0 0 8px rgba(255, 238, 0, 0.95));
+    }
+
+    .edge-line.last-move {
+      stroke-width: 8.5;
+    }
+
+    .box-rect {
+      pointer-events: none;
+      transition: fill 0.18s ease, stroke 0.18s ease;
+    }
+
+    .box-rect.open {
+      fill: transparent;
+      stroke: none;
+    }
+
+    .box-rect.owner-1 {
+      fill: var(--p1-soft);
+      stroke: var(--p1-color);
+      stroke-width: 2;
+    }
+
+    .box-rect.owner-2 {
+      fill: var(--p2-soft);
+      stroke: var(--p2-color);
+      stroke-width: 2;
+    }
+
+    .box-initial {
+      font-weight: 900;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .box-initial.owner-1 {
+      fill: var(--p1-color);
+      filter: drop-shadow(0 0 6px rgba(0, 255, 102, 0.85));
+    }
+
+    .box-initial.owner-2 {
+      fill: var(--p2-color);
+      filter: drop-shadow(0 0 6px rgba(255, 238, 0, 0.85));
+    }
+
+    .dot-point {
+      fill: #ffffff;
+      filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.65));
+      pointer-events: none;
+    }
+
+    .rules-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .rules-box h2 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .rules-box ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 5px;
+    }
+
+    @media (max-width: 680px) {
+      .scoreboard {
+        grid-template-columns: 1fr;
+      }
+
+      .name-inputs input.name-field {
+        width: 105px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>JOGO DOS PONTINHOS</h1>
+      <p>Ligue os pontos, feche quadradinhos e marque a sua inicial no centro.</p>
+    </div>
+
+    <div class="controls-bar">
+      <select id="modeSelect" aria-label="Modo de jogo">
+        <option value="ai" selected>Contra Computador</option>
+        <option value="pvp">2 Jogadores</option>
+      </select>
+
+      <select id="difficultySelect" aria-label="Nível do computador">
+        <option value="easy">PC: Fácil</option>
+        <option value="medium" selected>PC: Médio</option>
+        <option value="hard">PC: Difícil</option>
+      </select>
+
+      <select id="gridSelect" aria-label="Tamanho da grelha">
+        <option value="6x6">6 × 6 pontos</option>
+        <option value="8x8" selected>8 × 8 pontos</option>
+        <option value="10x10">10 × 10 pontos</option>
+        <option value="12x14">12 × 14 pontos</option>
+      </select>
+
+      <button id="undoBtn" type="button" disabled>Desfazer</button>
+      <button id="soundBtn" type="button">Som: Ligado</button>
+      <button id="resetBtn" class="btn-primary" type="button">Novo Jogo</button>
+    </div>
+  </header>
+
+  <section class="scoreboard" aria-label="Placar">
+    <div id="p1Card" class="player-card p1 active">
+      <div class="player-meta">
+        <span class="neon-swatch" aria-hidden="true"></span>
+        <div class="name-inputs">
+          <input id="p1Name" class="name-field" type="text" maxlength="16" value="Jogador 1" aria-label="Nome Jogador 1" />
+          <input id="p1Initial" class="initial-field" type="text" maxlength="2" value="J1" aria-label="Inicial Jogador 1" />
+        </div>
+      </div>
+      <div class="score-box">
+        <div id="p1Score" class="score-num">0</div>
+        <div class="score-label">Caixas</div>
+      </div>
+    </div>
+
+    <div id="p2Card" class="player-card p2">
+      <div class="player-meta">
+        <span class="neon-swatch" aria-hidden="true"></span>
+        <div class="name-inputs">
+          <input id="p2Name" class="name-field" type="text" maxlength="16" value="Computador" aria-label="Nome Jogador 2 ou Computador" />
+          <input id="p2Initial" class="initial-field" type="text" maxlength="2" value="PC" aria-label="Inicial Jogador 2 ou Computador" />
+        </div>
+      </div>
+      <div class="score-box">
+        <div id="p2Score" class="score-num">0</div>
+        <div class="score-label">Caixas</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="status-banner" role="status" aria-live="polite">
+    <strong id="statusText">Vez de Jogador 1</strong>
+    <span id="remainingText">0 / 0 quadradinhos fechados</span>
+  </div>
+
+  <main class="board-wrapper">
+    <svg id="board" viewBox="0 0 700 700" aria-label="Tabuleiro do Jogo dos Pontinhos"></svg>
+  </main>
+
+  <section class="rules-box">
+    <h2>Como jogar</h2>
+    <ul>
+      <li>Em cada turno, clique ou toque entre dois pontos vizinhos (na horizontal ou na vertical) para traçar uma linha.</li>
+      <li>Quando você fecha os 4 lados de um quadradinho, ele ganha a sua cor neon, recebe a sua inicial no centro e você ganha <strong>outra jogada</strong>.</li>
+      <li>Vence quem fechar mais quadradinhos ao final do tabuleiro.</li>
+    </ul>
+  </section>
+
+  <script>
+    const state = {
+      rows: 8,
+      cols: 8,
+      mode: 'ai',
+      difficulty: 'medium',
+      currentPlayer: 1, // 1 = verde neon, 2 = amarelo neon
+      hEdges: [],
+      vEdges: [],
+      boxes: [],
+      history: [],
+      lastMove: null,
+      gameOver: false,
+      aiTimer: null,
+      soundEnabled: true,
+      audioCtx: null
+    };
+
+    const els = {
+      board: document.getElementById('board'),
+      modeSelect: document.getElementById('modeSelect'),
+      difficultySelect: document.getElementById('difficultySelect'),
+      gridSelect: document.getElementById('gridSelect'),
+      undoBtn: document.getElementById('undoBtn'),
+      soundBtn: document.getElementById('soundBtn'),
+      resetBtn: document.getElementById('resetBtn'),
+      p1Card: document.getElementById('p1Card'),
+      p2Card: document.getElementById('p2Card'),
+      p1Name: document.getElementById('p1Name'),
+      p2Name: document.getElementById('p2Name'),
+      p1Initial: document.getElementById('p1Initial'),
+      p2Initial: document.getElementById('p2Initial'),
+      p1Score: document.getElementById('p1Score'),
+      p2Score: document.getElementById('p2Score'),
+      statusText: document.getElementById('statusText'),
+      remainingText: document.getElementById('remainingText')
+    };
+
+    function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.08) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!state.audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AudioContextClass();
+        }
+        if (state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume();
+        }
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, state.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start();
+        osc.stop(state.audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function getPlayerName(player) {
+      const raw = player === 1 ? els.p1Name.value.trim() : els.p2Name.value.trim();
+      if (raw) return raw;
+      return player === 1 ? 'Jogador 1' : (state.mode === 'ai' ? 'Computador' : 'Jogador 2');
+    }
+
+    function getPlayerInitial(player) {
+      const raw = player === 1 ? els.p1Initial.value.trim() : els.p2Initial.value.trim();
+      if (raw) return raw.toUpperCase().slice(0, 2);
+      return player === 1 ? 'J1' : (state.mode === 'ai' ? 'PC' : 'J2');
+    }
+
+    function parseGridSize(val) {
+      const [r, c] = val.split('x').map(Number);
+      return { rows: r || 8, cols: c || 8 };
+    }
+
+    function clearAiTimer() {
+      if (state.aiTimer !== null) {
+        clearTimeout(state.aiTimer);
+        state.aiTimer = null;
+      }
+    }
+
+    function initGame() {
+      clearAiTimer();
+      const { rows, cols } = parseGridSize(els.gridSelect.value);
+      state.rows = rows;
+      state.cols = cols;
+      state.mode = els.modeSelect.value;
+      state.difficulty = els.difficultySelect.value;
+      state.currentPlayer = 1;
+      state.gameOver = false;
+      state.lastMove = null;
+      state.history = [];
+
+      els.difficultySelect.disabled = state.mode !== 'ai';
+
+      if (state.mode === 'ai') {
+        if (els.p2Name.value === 'Jogador 2' || !els.p2Name.value.trim()) {
+          els.p2Name.value = 'Computador';
+        }
+        if (els.p2Initial.value === 'J2' || !els.p2Initial.value.trim()) {
+          els.p2Initial.value = 'PC';
+        }
+      } else {
+        if (els.p2Name.value === 'Computador' || !els.p2Name.value.trim()) {
+          els.p2Name.value = 'Jogador 2';
+        }
+        if (els.p2Initial.value === 'PC' || !els.p2Initial.value.trim()) {
+          els.p2Initial.value = 'J2';
+        }
+      }
+
+      state.hEdges = Array.from({ length: rows }, () => Array(cols - 1).fill(0));
+      state.vEdges = Array.from({ length: rows - 1 }, () => Array(cols).fill(0));
+      state.boxes = Array.from({ length: rows - 1 }, () => Array(cols - 1).fill(0));
+
+      render();
+      maybeTriggerAiTurn();
+    }
+
+    function boxWallCount(r, c) {
+      if (r < 0 || c < 0 || r >= state.rows - 1 || c >= state.cols - 1) return 0;
+      let count = 0;
+      if (state.hEdges[r][c] !== 0) count++;
+      if (state.hEdges[r + 1][c] !== 0) count++;
+      if (state.vEdges[r][c] !== 0) count++;
+      if (state.vEdges[r][c + 1] !== 0) count++;
+      return count;
+    }
+
+    function checkAndClaimBoxes(type, r, c, player) {
+      const claimed = [];
+      if (type === 'h') {
+        if (r - 1 >= 0 && state.boxes[r - 1][c] === 0 && boxWallCount(r - 1, c) === 4) {
+          state.boxes[r - 1][c] = player;
+          claimed.push({ r: r - 1, c });
+        }
+        if (r < state.rows - 1 && state.boxes[r][c] === 0 && boxWallCount(r, c) === 4) {
+          state.boxes[r][c] = player;
+          claimed.push({ r, c });
+        }
+      } else {
+        if (c - 1 >= 0 && state.boxes[r][c - 1] === 0 && boxWallCount(r, c - 1) === 4) {
+          state.boxes[r][c - 1] = player;
+          claimed.push({ r, c: c - 1 });
+        }
+        if (c < state.cols - 1 && state.boxes[r][c] === 0 && boxWallCount(r, c) === 4) {
+          state.boxes[r][c] = player;
+          claimed.push({ r, c });
+        }
+      }
+      return claimed;
+    }
+
+    function getScores() {
+      let p1 = 0;
+      let p2 = 0;
+      for (let r = 0; r < state.rows - 1; r++) {
+        for (let c = 0; c < state.cols - 1; c++) {
+          if (state.boxes[r][c] === 1) p1++;
+          else if (state.boxes[r][c] === 2) p2++;
+        }
+      }
+      return { p1, p2, total: (state.rows - 1) * (state.cols - 1) };
+    }
+
+    function applyMove(type, r, c, fromAi = false) {
+      if (state.gameOver) return false;
+      if (state.mode === 'ai' && state.currentPlayer === 2 && !fromAi) return false;
+
+      if (type === 'h') {
+        if (r < 0 || r >= state.rows || c < 0 || c >= state.cols - 1 || state.hEdges[r][c] !== 0) {
+          return false;
+        }
+        state.hEdges[r][c] = state.currentPlayer;
+      } else if (type === 'v') {
+        if (r < 0 || r >= state.rows - 1 || c < 0 || c >= state.cols || state.vEdges[r][c] !== 0) {
+          return false;
+        }
+        state.vEdges[r][c] = state.currentPlayer;
+      } else {
+        return false;
+      }
+
+      const prevPlayer = state.currentPlayer;
+      const claimedBoxes = checkAndClaimBoxes(type, r, c, prevPlayer);
+
+      state.history.push({
+        type,
+        r,
+        c,
+        player: prevPlayer,
+        claimedBoxes,
+        prevLastMove: state.lastMove
+      });
+      state.lastMove = { type, r, c, player: prevPlayer };
+
+      const scores = getScores();
+      if (scores.p1 + scores.p2 === scores.total) {
+        state.gameOver = true;
+        playTone(660, 0.16, 'triangle', 0.1);
+      } else if (claimedBoxes.length > 0) {
+        state.currentPlayer = prevPlayer;
+        playTone(587.33, 0.11, 'triangle', 0.09);
+      } else {
+        state.currentPlayer = prevPlayer === 1 ? 2 : 1;
+        playTone(prevPlayer === 1 ? 392 : 330, 0.07, 'sine', 0.06);
+      }
+
+      render();
+      maybeTriggerAiTurn();
+      return true;
+    }
+
+    function undoMove() {
+      if (state.history.length === 0) return;
+      clearAiTimer();
+
+      do {
+        const last = state.history.pop();
+        if (!last) break;
+        if (last.type === 'h') {
+          state.hEdges[last.r][last.c] = 0;
+        } else {
+          state.vEdges[last.r][last.c] = 0;
+        }
+        for (const b of last.claimedBoxes) {
+          state.boxes[b.r][b.c] = 0;
+        }
+        state.currentPlayer = last.player;
+        state.lastMove = last.prevLastMove;
+        state.gameOver = false;
+      } while (
+        state.mode === 'ai' &&
+        state.currentPlayer === 2 &&
+        state.history.length > 0
+      );
+
+      render();
+      maybeTriggerAiTurn();
+    }
+
+    function getAvailableMoves() {
+      const moves = [];
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols - 1; c++) {
+          if (state.hEdges[r][c] === 0) moves.push({ type: 'h', r, c });
+        }
+      }
+      for (let r = 0; r < state.rows - 1; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          if (state.vEdges[r][c] === 0) moves.push({ type: 'v', r, c });
+        }
+      }
+      return moves;
+    }
+
+    function evaluateMove(move) {
+      let boxesCompleted = 0;
+      let createsThirdWall = false;
+
+      const adjacentBoxes = [];
+      if (move.type === 'h') {
+        if (move.r - 1 >= 0) adjacentBoxes.push({ r: move.r - 1, c: move.c });
+        if (move.r < state.rows - 1) adjacentBoxes.push({ r: move.r, c: move.c });
+      } else {
+        if (move.c - 1 >= 0) adjacentBoxes.push({ r: move.r, c: move.c - 1 });
+        if (move.c < state.cols - 1) adjacentBoxes.push({ r: move.r, c: move.c });
+      }
+
+      for (const b of adjacentBoxes) {
+        const nextWalls = boxWallCount(b.r, b.c) + 1;
+        if (nextWalls === 4) boxesCompleted++;
+        if (nextWalls === 3) createsThirdWall = true;
+      }
+
+      return { boxesCompleted, createsThirdWall };
+    }
+
+    function chooseAiMove() {
+      const moves = getAvailableMoves();
+      if (moves.length === 0) return null;
+
+      if (state.difficulty === 'easy') {
+        return moves[Math.floor(Math.random() * moves.length)];
+      }
+
+      const completingMoves = [];
+      const safeMoves = [];
+      const riskyMoves = [];
+
+      for (const m of moves) {
+        const info = evaluateMove(m);
+        if (info.boxesCompleted > 0) {
+          completingMoves.push({ move: m, count: info.boxesCompleted });
+        } else if (!info.createsThirdWall) {
+          safeMoves.push(m);
+        } else {
+          riskyMoves.push(m);
+        }
+      }
+
+      if (completingMoves.length > 0) {
+        completingMoves.sort((a, b) => b.count - a.count);
+        const bestCount = completingMoves[0].count;
+        const top = completingMoves.filter(item => item.count === bestCount);
+        return top[Math.floor(Math.random() * top.length)].move;
+      }
+
+      if (state.difficulty === 'medium') {
+        if (safeMoves.length > 0) {
+          return safeMoves[Math.floor(Math.random() * safeMoves.length)];
+        }
+        return riskyMoves[Math.floor(Math.random() * riskyMoves.length)];
+      }
+
+      if (safeMoves.length > 0) {
+        return safeMoves[Math.floor(Math.random() * safeMoves.length)];
+      }
+
+      riskyMoves.sort((a, b) => {
+        const aInfo = evaluateMove(a);
+        const bInfo = evaluateMove(b);
+        return (aInfo.createsThirdWall ? 1 : 0) - (bInfo.createsThirdWall ? 1 : 0);
+      });
+      return riskyMoves[0];
+    }
+
+    function maybeTriggerAiTurn() {
+      clearAiTimer();
+      if (state.gameOver) return;
+      if (state.mode !== 'ai') return;
+      if (state.currentPlayer !== 2) return;
+
+      state.aiTimer = setTimeout(() => {
+        state.aiTimer = null;
+        const aiMove = chooseAiMove();
+        if (aiMove) {
+          applyMove(aiMove.type, aiMove.r, aiMove.c, true);
+        }
+      }, 340);
+    }
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+      return el;
+    }
+
+    function renderBoard() {
+      const svg = els.board;
+      svg.innerHTML = '';
+
+      const pad = 44;
+      const cellSize = 68;
+      const width = pad * 2 + (state.cols - 1) * cellSize;
+      const height = pad * 2 + (state.rows - 1) * cellSize;
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+
+      const canHumanInteract = !state.gameOver && !(state.mode === 'ai' && state.currentPlayer === 2);
+      const previewClass = state.currentPlayer === 1 ? 'preview-p1' : 'preview-p2';
+
+      const p1Init = getPlayerInitial(1);
+      const p2Init = getPlayerInitial(2);
+      const initialFontSize = Math.max(15, Math.min(26, Math.round(cellSize * 0.36)));
+
+      for (let r = 0; r < state.rows - 1; r++) {
+        for (let c = 0; c < state.cols - 1; c++) {
+          const owner = state.boxes[r][c];
+          const x = pad + c * cellSize + 3;
+          const y = pad + r * cellSize + 3;
+          const size = Math.max(10, cellSize - 6);
+
+          const rect = createSvgEl('rect', {
+            x,
+            y,
+            width: size,
+            height: size,
+            rx: 8,
+            ry: 8,
+            class: `box-rect ${owner === 1 ? 'owner-1' : owner === 2 ? 'owner-2' : 'open'}`
+          });
+          svg.appendChild(rect);
+
+          if (owner === 1 || owner === 2) {
+            const label = createSvgEl('text', {
+              x: pad + c * cellSize + cellSize / 2,
+              y: pad + r * cellSize + cellSize / 2,
+              'font-size': initialFontSize,
+              class: `box-initial ${owner === 1 ? 'owner-1' : 'owner-2'}`
+            });
+            label.textContent = owner === 1 ? p1Init : p2Init;
+            svg.appendChild(label);
+          }
+        }
+      }
+
+      const hitThickness = Math.min(36, Math.max(24, cellSize * 0.45));
+
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols - 1; c++) {
+          const x1 = pad + c * cellSize;
+          const y1 = pad + r * cellSize;
+          const x2 = pad + (c + 1) * cellSize;
+          const y2 = y1;
+          const owner = state.hEdges[r][c];
+          const isLast = state.lastMove && state.lastMove.type === 'h' && state.lastMove.r === r && state.lastMove.c === c;
+
+          const line = createSvgEl('line', {
+            x1,
+            y1,
+            x2,
+            y2,
+            class: `edge-line ${owner === 1 ? 'claimed-1' : owner === 2 ? 'claimed-2' : 'unclaimed'} ${isLast ? 'last-move' : ''}`
+          });
+
+          const hit = createSvgEl('line', {
+            x1,
+            y1,
+            x2,
+            y2,
+            'stroke-width': hitThickness,
+            'stroke-linecap': 'round',
+            class: 'edge-hit'
+          });
+
+          if (owner === 0 && canHumanInteract) {
+            hit.addEventListener('pointerenter', () => {
+              if (state.hEdges[r][c] === 0) line.classList.add(previewClass);
+            });
+            hit.addEventListener('pointerleave', () => {
+              line.classList.remove('preview-p1', 'preview-p2');
+            });
+            hit.addEventListener('click', () => {
+              applyMove('h', r, c, false);
+            });
+          }
+
+          svg.appendChild(line);
+          svg.appendChild(hit);
+        }
+      }
+
+      for (let r = 0; r < state.rows - 1; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const x1 = pad + c * cellSize;
+          const y1 = pad + r * cellSize;
+          const x2 = x1;
+          const y2 = pad + (r + 1) * cellSize;
+          const owner = state.vEdges[r][c];
+          const isLast = state.lastMove && state.lastMove.type === 'v' && state.lastMove.r === r && state.lastMove.c === c;
+
+          const line = createSvgEl('line', {
+            x1,
+            y1,
+            x2,
+            y2,
+            class: `edge-line ${owner === 1 ? 'claimed-1' : owner === 2 ? 'claimed-2' : 'unclaimed'} ${isLast ? 'last-move' : ''}`
+          });
+
+          const hit = createSvgEl('line', {
+            x1,
+            y1,
+            x2,
+            y2,
+            'stroke-width': hitThickness,
+            'stroke-linecap': 'round',
+            class: 'edge-hit'
+          });
+
+          if (owner === 0 && canHumanInteract) {
+            hit.addEventListener('pointerenter', () => {
+              if (state.vEdges[r][c] === 0) line.classList.add(previewClass);
+            });
+            hit.addEventListener('pointerleave', () => {
+              line.classList.remove('preview-p1', 'preview-p2');
+            });
+            hit.addEventListener('click', () => {
+              applyMove('v', r, c, false);
+            });
+          }
+
+          svg.appendChild(line);
+          svg.appendChild(hit);
+        }
+      }
+
+      const dotRadius = Math.max(4.5, Math.min(7.5, cellSize * 0.1));
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const dot = createSvgEl('circle', {
+            cx: pad + c * cellSize,
+            cy: pad + r * cellSize,
+            r: dotRadius,
+            class: 'dot-point'
+          });
+          svg.appendChild(dot);
+        }
+      }
+    }
+
+    function renderHud() {
+      const scores = getScores();
+      els.p1Score.textContent = scores.p1;
+      els.p2Score.textContent = scores.p2;
+      els.remainingText.textContent = `${scores.p1 + scores.p2} / ${scores.total} quadradinhos fechados`;
+
+      els.p1Card.classList.toggle('active', !state.gameOver && state.currentPlayer === 1);
+      els.p2Card.classList.toggle('active', !state.gameOver && state.currentPlayer === 2);
+
+      els.undoBtn.disabled = state.history.length === 0;
+
+      const n1 = getPlayerName(1);
+      const n2 = getPlayerName(2);
+
+      if (state.gameOver) {
+        if (scores.p1 > scores.p2) {
+          els.statusText.textContent = `Fim de jogo! ${n1} venceu por ${scores.p1} a ${scores.p2}!`;
+        } else if (scores.p2 > scores.p1) {
+          els.statusText.textContent = `Fim de jogo! ${n2} venceu por ${scores.p2} a ${scores.p1}!`;
+        } else {
+          els.statusText.textContent = `Fim de jogo! Empate em ${scores.p1} quadradinhos!`;
+        }
+      } else if (state.mode === 'ai' && state.currentPlayer === 2) {
+        els.statusText.textContent = `${n2} está a pensar...`;
+      } else {
+        const activeName = state.currentPlayer === 1 ? n1 : n2;
+        const lastStep = state.history[state.history.length - 1];
+        const extraTurn = lastStep && lastStep.player === state.currentPlayer && lastStep.claimedBoxes.length > 0;
+        els.statusText.textContent = extraTurn
+          ? `Quadradinho fechado! Nova jogada de ${activeName}`
+          : `Vez de ${activeName}`;
+      }
+    }
+
+    function render() {
+      renderBoard();
+      renderHud();
+    }
+
+    els.modeSelect.addEventListener('change', initGame);
+    els.difficultySelect.addEventListener('change', initGame);
+    els.gridSelect.addEventListener('change', initGame);
+    els.resetBtn.addEventListener('click', initGame);
+    els.undoBtn.addEventListener('click', undoMove);
+
+    els.soundBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      els.soundBtn.textContent = state.soundEnabled ? 'Som: Ligado' : 'Som: Mudo';
+    });
+
+    for (const input of [els.p1Name, els.p2Name, els.p1Initial, els.p2Initial]) {
+      input.addEventListener('input', renderHud);
+    }
+
+    initGame();
+  </script>
+</body>
+</html>
